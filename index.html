@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS System Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background: radial-gradient(circle at top,#0f172a,#020617);
+    color:white;
+}
+
+/* HEADER */
+header{
+    padding:18px;
+    text-align:center;
+    font-weight:bold;
+    background: linear-gradient(135deg,#ff0000,#7f0000);
+    box-shadow:0 0 18px rgba(255,0,0,0.5);
+}
+
+/* CARD */
+.card{
+    margin:14px;
+    padding:16px;
+    border-radius:16px;
+
+    background: rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.12);
+
+    box-shadow:
+        0 6px 18px rgba(0,0,0,0.4),
+        inset 0 0 8px rgba(255,255,255,0.05);
+
+    position:relative;
+    overflow:hidden;
+}
+
+/* 🌟 SHINY CARD ANIMATION */
+.card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-60%;
+    width:40%;
+    height:100%;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.22),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    animation: shineMove 3.8s infinite;
+    will-change: transform, left;
+}
+
+@keyframes shineMove{
+    0% { left:-60%; }
+    100% { left:140%; }
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    font-weight:bold;
+    color:white;
+    cursor:pointer;
+
+    position:relative;
+    overflow:hidden;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,0.3),
+        inset 0 0 6px rgba(255,255,255,0.15);
+
+    transition:0.2s;
+}
+
+button:active{
+    transform:scale(0.97);
+}
+
+/* BUTTON COLORS */
+#sosBtn{background:linear-gradient(135deg,#ff2d2d,#ff6666);}
+#smsBtn{background:linear-gradient(135deg,#2563eb,#60a5fa);}
+#mapBtn{background:linear-gradient(135deg,#f59e0b,#fbbf24);}
+#retryBtn{background:linear-gradient(135deg,#a855f7,#d946ef);}
+
+/* 🌟 BUTTON SHINE */
+button::after{
+    content:"";
+    position:absolute;
+    top:-50%;
+    left:-60%;
+    width:40%;
+    height:200%;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.25),
+        transparent
+    );
+
+    transform: rotate(25deg);
+    animation: btnShine 4.5s infinite;
+}
+
+@keyframes btnShine{
+    0% { left:-60%; }
+    100% { left:140%; }
+}
+
+/* SPLASH */
+#splash{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#020617;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    z-index:9999;
+}
+
+.logo{
+    font-size:2em;
+    color:red;
+    text-shadow:0 0 12px red;
+    animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.15);}
+    100%{transform:scale(1);}
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:10px;
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:rgba(0,0,0,0.6);
+    color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div id="splash">
+    <div class="logo">🚨 SOS SYSTEM</div>
+</div>
+
+<header>🚨 Emergency SOS System</header>
+
+<div class="card">
+<h3>📍 Live Location</h3>
+<p id="loc">Loading...</p>
+<button id="retryBtn" onclick="startTracking()">🔄 Retry GPS</button>
+</div>
+
+<div class="card">
+<h3>🚨 SOS</h3>
+<button id="sosBtn" onclick="sendSOS()">SEND SOS</button>
+</div>
+
+<div class="card">
+<h3>📱 SMS</h3>
+<button id="smsBtn" onclick="openSMS()">OPEN SMS</button>
+</div>
+
+<div class="card">
+<h3>🗺 MAP</h3>
+<button id="mapBtn" onclick="openMap()">OPEN MAP</button>
+</div>
+
+<footer>Developed by DIPTO BISWAS</footer>
+
+<script>
+
+let lat = 0;
+let lon = 0;
+
+/* SPLASH */
+window.onload = () => {
+    setTimeout(() => {
+        document.getElementById("splash").style.display = "none";
+    }, 1200);
+};
+
+/* GPS */
+function startTracking(){
+    navigator.geolocation.watchPosition(
+        (pos)=>{
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+
+            document.getElementById("loc").innerHTML =
+            `Latitude: <b>${lat.toFixed(5)}</b><br>Longitude: <b>${lon.toFixed(5)}</b>`;
+        },
+        ()=>{
+            document.getElementById("loc").innerHTML="❌ GPS OFF / BLOCKED";
+            alert("Enable Location Permission");
+        },
+        {enableHighAccuracy:true, maximumAge:2000}
+    );
+}
+
+startTracking();
+
+/* SOS */
+function sendSOS(){
+    if(!lat || !lon) return alert("Location not ready");
+
+    let msg = `🚨 SOS ALERT https://www.google.com/maps?q=${lat},${lon}`;
+    window.location.href = `sms:999?body=${encodeURIComponent(msg)}`;
+}
+
+/* SMS */
+function openSMS(){
+    window.location.href = `sms:999?body=HELP! https://www.google.com/maps?q=${lat},${lon}`;
+}
+
+/* MAP */
+function openMap(){
+    window.open(`https://www.google.com/maps?q=${lat},${lon}`,"_blank");
+}
+
+</script>
+
+</body>
+</html>
